@@ -30,7 +30,7 @@ pub fn init() !void {
         if (std.mem.eql(u8, sig[0..4], "APIC")) {
             decode_madt(t);
         } else if (std.mem.eql(u8, sig[0..4], "FACP")) {
-            const fadt: *const acpi_tables.Fadt = @ptrCast(@alignCast(t));
+            const fadt: *align(1) const acpi_tables.Fadt = @ptrCast(t);
             decode_fadt(fadt);
         } else if (std.mem.eql(u8, sig[0..4], "HPET")) {
             // TODO
@@ -41,7 +41,7 @@ pub fn init() !void {
             //const mcfg: *const acpi_tables.Mcfg = @ptrCast(t);
             //decode_mcfg(mcfg);
         } else if (std.mem.eql(u8, sig[0..4], "BGRT")) {
-            const bgrt: *const acpi_tables.Bgrt = @ptrCast(@alignCast(t));
+            const bgrt: *align(1) const acpi_tables.Bgrt = @ptrCast(t);
             decode_bgrt(bgrt);
         } else log.debug("(Unknown table {s})", .{sig});
 
@@ -50,7 +50,7 @@ pub fn init() !void {
     log.debug("\nEnd of ACPI table", .{});
 }
 
-fn decode_madt(table: *const acpi_tables.Sdt) void {
+fn decode_madt(table: *align(1) const acpi_tables.Sdt) void {
     const header_size = @sizeOf(acpi_tables.SdtHeader);
     const madt_header_extra = 8;
 
@@ -133,7 +133,7 @@ fn decode_madt(table: *const acpi_tables.Sdt) void {
     }
 }
 
-fn decode_fadt(table: *const acpi_tables.Fadt) void {
+fn decode_fadt(table: *align(1) const acpi_tables.Fadt) void {
     log.debug("\tflags: 0x{x}", .{table.flags});
     log.debug("\t|  enabled: {}", .{table.flags & 1 != 0});
     log.debug("\t|  can enable: {}", .{table.flags & 2 != 0});
@@ -155,7 +155,7 @@ fn decode_fadt(table: *const acpi_tables.Fadt) void {
 //fn decode_hpet(table: *const acpi_tables.Hadt) void {_ = table;}
 //fn decode_mcfg(table: *const acpi_tables.Mcfg) void {_ = table;}
 
-fn decode_bgrt(table: *const acpi_tables.Bgrt) void {
+fn decode_bgrt(table: *align(1) const acpi_tables.Bgrt) void {
     log.debug("\tversion ID: {}", .{table.version_id});
     log.debug("\tstatus:     {}", .{table.status});
     log.debug("\ttype:       {s}", .{if (table.image_type == 0) "bitmap" else "unknown"});

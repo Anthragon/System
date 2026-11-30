@@ -1,6 +1,6 @@
 const std = @import("std");
 const ports = @import("ports.zig");
-const Writer = std.io.Writer;
+const Writer = std.Io.Writer;
 
 pub const com_port: [4]u16 = .{ 0x3F8, 0x2F8, 0x3E8, 0x2E8 };
 
@@ -8,7 +8,7 @@ var serial_ports: [2]Writer = .{
     .{ .buffer = &.{}, .end = 0, .vtable = &serial_writer_vtable },
     .{ .buffer = &.{}, .end = 0, .vtable = &serial_writer_vtable },
 };
-const serial_writer_vtable: std.io.Writer.VTable = .{ .drain = serial_out };
+const serial_writer_vtable: std.Io.Writer.VTable = .{ .drain = serial_out };
 
 pub fn init() !void {
     for (0..4) |i| {
@@ -48,12 +48,12 @@ pub fn init() !void {
     }
 }
 
-pub fn get_writer(port: u8) *std.io.Writer {
+pub fn get_writer(port: u8) *std.Io.Writer {
     if (port > serial_ports.len) std.debug.panic("No UART port {}!", .{port});
     return &serial_ports[port];
 }
 
-fn serial_out(w: *std.io.Writer, data: []const []const u8, splat: usize) !usize {
+fn serial_out(w: *std.Io.Writer, data: []const []const u8, splat: usize) !usize {
     const dev: u8 = brk: {
         const base = @intFromPtr(&serial_ports[0]);
         const end = @intFromPtr(&serial_ports[0]) + @sizeOf(Writer) * serial_ports.len;

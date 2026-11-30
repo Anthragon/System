@@ -408,5 +408,5 @@ pub inline fn cpuid(comptime leaf: Leaf, comptime subleaf: Subleaf(leaf)) CpuidO
           [subleaf] "{ecx}" (normalize_subleaf(leaf, subleaf)),
     );
     const arr = [4]u32{ eax, ebx, ecx, edx };
-    return @bitCast(arr);
+    return std.mem.bytesToValue(CpuidOutputType(leaf, subleaf), std.mem.asBytes(&arr));
 }

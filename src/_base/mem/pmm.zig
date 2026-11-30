@@ -37,7 +37,7 @@ pub const atributes_ROX_privileged_fixed = lib.paging.Attributes{
 
 pub fn setup() void {
     var blocks: [30]Block = undefined;
-    @memset(&blocks, @bitCast(@as(u320, 0)));
+    @memset(&blocks, std.mem.zeroes(Block));
 
     memory_blocks_buffer = &blocks;
     memory_blocks_root = &blocks[0];

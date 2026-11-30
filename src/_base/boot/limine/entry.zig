@@ -2,6 +2,12 @@ const std = @import("std");
 const builtin = @import("builtin");
 const boot = @import("root").lib.boot;
 const limine = @import("limine.zig");
+
+const Guid = @FieldType(@FieldType(boot.BootDevice, "gpt"), "disk_uuid");
+/// limine.Uuid é uma extern struct; Guid é packed struct. @bitCast entre elas não é mais permitido.
+fn toGuid(uuid: limine.Uuid) Guid {
+    return std.mem.bytesToValue(Guid, std.mem.asBytes(&uuid));
+}
 const arch = builtin.cpu.arch;
 
 // limine requests
@@ -97,8 +103,8 @@ pub export fn __boot_entry__() callconv(.c) noreturn {
         } else {
             boot_device_tag = .gpt;
             break :b .{ .gpt = .{
-                .disk_uuid = @bitCast(kfile.gpt_disk_uuid),
-                .part_uuid = @bitCast(kfile.gpt_part_uuid),
+                .disk_uuid = toGuid(kfile.gpt_disk_uuid),
+                .part_uuid = toGuid(kfile.gpt_part_uuid),
             } };
         }
     };
@@ -118,7 +124,7 @@ pub export fn __boot_entry__() callconv(.c) noreturn {
             .pps = fbuffer.pitch,
         },
 
-        .memory_map = mmap.entries_ptr,
+        .memory_map = @ptrCast(mmap.entries_ptr),
         .memory_map_len = mmap.entry_count,
 
         .boot_device_tag = boot_device_tag,

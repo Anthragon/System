@@ -19,10 +19,10 @@ pub const Rsd = extern struct {
     ext_checksum: u8,
     _reserved_0: [3]u8,
 
-    pub fn get_root_table(s: @This()) *Rsdt {
+    pub fn get_root_table(s: @This()) *align(1) Rsdt {
         const phys: usize = if (s.revision >= 2) s.xsdt_addr else @as(usize, @intCast(s.rsdt_addr));
 
-        return mem.ptrFromPhys(*Rsdt, phys);
+        return mem.ptrFromPhys(*align(1) Rsdt, phys);
     }
 };
 
@@ -37,8 +37,8 @@ pub const SdtHeader = extern struct {
     creator_id: u32,
     creator_revision: u32,
 
-    pub fn do_checksum(tableHeader: *const @This()) bool {
-        const ptr = @as([*]u8, @ptrCast(@alignCast(@constCast(tableHeader))));
+    pub fn do_checksum(tableHeader: *align(1) const @This()) bool {
+        const ptr: [*]const u8 = @ptrCast(tableHeader);
         const len = tableHeader.length;
 
         var sum: u8 = 0;
@@ -62,12 +62,12 @@ pub const Sdt = struct {
     header: SdtHeader,
     entries: [0]u8,
 
-    pub fn len(s: *@This()) usize {
+    pub fn len(s: *align(1) const @This()) usize {
         const b = s.header.length - @sizeOf(SdtHeader);
         return b / @as(usize, if (s.header.revision >= 2) 8 else 4);
     }
 
-    pub fn get_ptr(s: *@This(), index: usize) *const Sdt {
+    pub fn get_ptr(s: *align(1) const @This(), index: usize) *align(1) const Sdt {
         if (index >= s.len()) @panic("Out of bounds");
 
         const ptr: [*]const u8 = @ptrCast(&s.entries);
@@ -77,10 +77,10 @@ pub const Sdt = struct {
         else
             @intCast(std.mem.readInt(u32, ptr[index * 4 ..][0..4], endian));
 
-        return mem.ptrFromPhys(*Sdt, v);
+        return mem.ptrFromPhys(*align(1) const Sdt, v);
     }
 
-    pub fn find_acpi_table(sdt: *const Sdt, sig: [4]u8) ?*const Sdt {
+    pub fn find_acpi_table(sdt: *align(1) const Sdt, sig: [4]u8) ?*align(1) const Sdt {
         const count = sdt.len();
         for (0..count) |i| {
             const table = sdt.get_ptr(i);
@@ -93,12 +93,12 @@ pub const Rsdt = struct {
     header: SdtHeader,
     entries: [0]u8,
 
-    pub fn len(s: *@This()) usize {
+    pub fn len(s: *align(1) const @This()) usize {
         const b = s.header.length - @sizeOf(SdtHeader);
         return b / @as(usize, if (std.mem.eql(u8, &s.header.signature, "XSDT")) 8 else 4);
     }
 
-    pub fn get_ptr(s: *@This(), index: usize) *const Sdt {
+    pub fn get_ptr(s: *align(1) const @This(), index: usize) *align(1) const Sdt {
         if (index >= s.len()) @panic("Out of bounds");
 
         const ptr: [*]const u8 = @ptrCast(&s.entries);
@@ -108,10 +108,10 @@ pub const Rsdt = struct {
         else
             @intCast(std.mem.readInt(u32, ptr[index * 4 ..][0..4], endian));
 
-        return mem.ptrFromPhys(*Sdt, v);
+        return mem.ptrFromPhys(*align(1) const Sdt, v);
     }
 
-    pub fn find_acpi_table(sdt: *const @This(), sig: [4]u8) ?*const Sdt {
+    pub fn find_acpi_table(sdt: *align(1) const @This(), sig: [4]u8) ?*align(1) const Sdt {
         const count = sdt.len();
         for (0..count) |i| {
             const table = sdt.get_ptr(i);

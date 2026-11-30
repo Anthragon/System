@@ -1,5 +1,5 @@
 const std = @import("std");
-const Writer = std.io.Writer;
+const Writer = std.Io.Writer;
 
 var serial_ports: [2]Writer = .{
     .{ .buffer = &.{}, .end = 0, .vtable = &serial_writer_vtable },

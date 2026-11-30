@@ -34,7 +34,7 @@ pub fn ControlRegisterValueType(comptime cr: ControlRegister) type {
                     pcd: bool,
                     _reserved2: u7 = 0,
                 },
-                pcid: u11,
+                pcid: u12,
             },
             pml45_base_addr: u52,
 
